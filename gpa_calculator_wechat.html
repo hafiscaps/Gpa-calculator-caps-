@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>GPA to 50 Scale Calculator</title>
+  <style>
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:#f8fafc;color:#0f172a;padding:16px;max-width:600px;margin:auto;}
+    h1{font-size:20px;text-align:center;margin:0 0 12px;}
+    table{width:100%;border-collapse:collapse;margin-bottom:10px;}
+    th,td{padding:6px;text-align:left;}
+    thead{background:#e0f2fe;}
+    input[type=number],input[type=text]{width:100%;box-sizing:border-box;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:16px;}
+    button{display:inline-block;padding:10px 16px;margin:4px 2px;border:none;border-radius:8px;background:#2563eb;color:#fff;font-size:16px;cursor:pointer;}
+    button:active{background:#1d4ed8;}
+    .result{background:#dcfce7;padding:12px;border-radius:8px;margin-top:10px;word-break:break-word;}
+    pre{background:#0f172a;color:#f1f5f9;padding:10px;border-radius:8px;font-size:13px;white-space:pre-wrap;}
+  </style>
+</head>
+<body>
+  <h1>GPA → 50 Scale Calculator</h1>
+  <table id="courses">
+    <thead><tr><th>Course</th><th>Credits</th><th>GPA</th></tr></thead>
+    <tbody>
+      <tr><td><input type="text" value="Course 1"></td><td><input type="number" step="any" value="22.5"></td><td><input type="number" step="any" value="3.22"></td></tr>
+      <tr><td><input type="text" value="Course 2"></td><td><input type="number" step="any" value="8"></td><td><input type="number" step="any" value="3.32"></td></tr>
+    </tbody>
+  </table>
+
+  <div style="text-align:center;">
+    <button id="add">Add</button>
+    <button id="remove">Remove</button>
+    <button id="calc">Calculate</button>
+  </div>
+
+  <div id="output" class="result" style="display:none">
+    <div><b>Result:</b> <span id="final"></span></div>
+    <pre id="steps"></pre>
+  </div>
+
+  <script>
+    const table=document.querySelector('#courses tbody');
+    document.getElementById('add').onclick=()=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td><input type="text" value="New course"></td><td><input type="number" step="any"></td><td><input type="number" step="any"></td>';
+      table.appendChild(tr);
+    };
+    document.getElementById('remove').onclick=()=>{
+      if(table.rows.length>1)table.deleteRow(-1);
+    };
+    document.getElementById('calc').onclick=()=>{
+      let totalWeighted=0,totalCredits=0,lines=[];
+      [...table.rows].forEach((r,i)=>{
+        const label=r.cells[0].querySelector('input').value.trim()||('Course '+(i+1));
+        const credits=parseFloat(r.cells[1].querySelector('input').value)||0;
+        const gpa=parseFloat(r.cells[2].querySelector('input').value)||0;
+        const prod=gpa*credits;
+        lines.push(`${label}: ${gpa} × ${credits} = ${prod}`);
+        totalWeighted+=prod;totalCredits+=credits;
+      });
+      const weightedGPA=totalWeighted/totalCredits;
+      const result=weightedGPA*(50/4);
+      const steps=`Weighted GPA = ${totalWeighted} ÷ ${totalCredits} = ${weightedGPA}\nFinal = ${weightedGPA} × 12.5 = ${result}`;
+      document.getElementById('final').textContent=result.toPrecision(17);
+      document.getElementById('steps').textContent=lines.join('\n')+'\n\n'+steps;
+      document.getElementById('output').style.display='block';
+    };
+  </script>
+</body>
+</html>
